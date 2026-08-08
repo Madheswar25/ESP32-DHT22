@@ -1,0 +1,73 @@
+// Learn about the ESP32 WiFi simulation in
+// https://docs.wokwi.com/guides/esp32-wifi
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <DHT.h>
+
+// DHT22 Configuration
+#define DHTPIN 4
+#define DHTTYPE DHT22
+
+DHT dht(DHTPIN, DHTTYPE);
+
+// LCD Address (Usually 0x27 or 0x3F)
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+
+  Serial.begin(115200);
+
+  dht.begin();
+
+  lcd.init();
+  lcd.backlight();
+
+  lcd.setCursor(0,0);
+  lcd.print("ESP32 DHT22");
+  lcd.setCursor(0,1);
+  lcd.print("Initializing");
+
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+
+  float temperature = dht.readTemperature();
+  float humidity = dht.readHumidity();
+
+  if (isnan(temperature) || isnan(humidity)) {
+    lcd.clear();
+    lcd.setCursor(0,0);
+    lcd.print("Sensor Error");
+    Serial.println("Failed to read DHT22!");
+
+    delay(2000);
+    return;
+  }
+
+  Serial.print("Temperature: ");
+  Serial.print(temperature);
+  Serial.println(" °C");
+
+  Serial.print("Humidity: ");
+  Serial.print(humidity);
+  Serial.println(" %");
+
+  lcd.clear();
+
+  lcd.setCursor(0,0);
+  lcd.print("Temp:");
+  lcd.print(temperature,1);
+  lcd.print((char)223); // Degree symbol
+  lcd.print("C");
+
+  lcd.setCursor(0,1);
+  lcd.print("Hum :");
+  lcd.print(humidity,1);
+  lcd.print("%");
+
+  delay(2000);
+}
+
